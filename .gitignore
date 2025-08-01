@@ -44,3 +44,12 @@ mlruns/
 
 # Log files
 *.log
+# (Optional, run only if you're sure you want to remove these from Git's tracking)
+# This removes them from Git's index but keeps them locally
+git rm --cached -r artifacts/
+git rm --cached -r data/    # If you have a 'data' folder
+git rm --cached -r mlruns/
+git rm --cached logs/running_logs.log # Or 'logs/' if you want to remove the whole folder
+
+git add .
+git commit -m "Updated .gitignore and stopped tracking large files with Git"
