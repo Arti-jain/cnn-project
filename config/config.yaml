@@ -1,0 +1,44 @@
+artifacts_root: artifacts
+
+data_ingestion:
+  root_dir: artifacts/data_ingestion
+  source_URL: https://drive.google.com/file/d/1RZRXbb4ktjHiCXTaLj-skpBp2dyy7BVF/view?usp=drive_link
+  file_id: 1RZRXbb4ktjHiCXTaLj-skpBp2dyy7BVF # Added this line - good
+  local_data_file: artifacts/data_ingestion/data.zip
+  unzip_dir: artifacts/data_ingestion
+
+prepare_base_model:
+  root_dir: artifacts/prepare_base_model
+  base_model_path: artifacts/prepare_base_model/base_model.h5
+  updated_base_model_path: artifacts/prepare_base_model/base_model_updated.h5
+  # --- Add these params for prepare_base_model if they are used there ---
+  # params_image_size: [224, 224, 3]
+  # params_learning_rate: 0.0001 # If you compile in prepare_base_model, you need this here too
+  # params_classes: 2
+  # params_weights: imagenet
+  # params_include_top: False
+  # ---------------------------------------------------------------------
+
+# ... (rest of your config.yaml content) ...
+
+training:
+  root_dir: artifacts/training
+  trained_model_path: artifacts/training/model.h5
+  updated_base_model_path: artifacts/prepare_base_model/base_model_updated.h5 # Ensure this path is correct for loading in training stage
+  
+  # --- UNCOMMENT AND CORRECT THESE PATHS ---
+  # These should point to the directory *containing* the 'Normal' and 'Tumor' subfolders
+  training_data: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/
+  validation_data: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/
+  # ----------------------------------------
+  
+  # --- ADD THESE MISSING PARAMETERS ---
+  params_epochs: 1          # Adjust as needed
+  params_batch_size: 4         # Adjust as needed
+  params_is_augmentation: True   # Set to True/False based on whether you want data augmentation
+  params_image_size: [224, 224, 3] # Ensure this matches your model's input size
+  params_classes: 2              # This is crucial for binary classification
+  params_learning_rate: 0.0001   # <--- THE MISSING PARAMETER FOR YOUR ERROR
+  params_patience: 5             # For EarlyStopping, adjust as needed
+  params_freeze_till: 0          # If you want to unfreeze layers in the base model (0 means unfreeze none of the base model layers after the initial freeze)
+  # ------------------------------------

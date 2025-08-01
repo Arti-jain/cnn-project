@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.egg
+*.egg-info/
+dist/
+build/
+lib/
+lib64/
+include/
+bin/
+
+# IDEs/Editors
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+.Trashes
+Thumbs.db
+
+# Jupyter Notebook files
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data and Models (manage with DVC/DagsHub)
+data/
+models/
+output/
+
+# MLflow local runs (we'll track to DagsHub instead)
+mlruns/
+
+# DagsHub caches and configs
+.dagshub/
+.dvc/cache/
+
+# Log files
+*.log
