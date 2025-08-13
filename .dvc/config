@@ -1,2 +1,6 @@
+[core]
+    remote = origin
+[cache]
+    type = copy
 ['remote "origin"']
     url = https://dagshub.com/Arti-jain/cnn-project.dvc

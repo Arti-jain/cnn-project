@@ -3,8 +3,11 @@ from cnnClassifier.constants import *
 from cnnClassifier.utils.common import read_yaml,create_directories
 from cnnClassifier.entity.config_entity import (DataIngestionConfig,
                                                  PrepareBaseModelConfig,
-                                                 TrainingConfig)
-from pathlib import Path # Good, Path is imported
+                                                 TrainingConfig,
+                                                 EvaluationConfig
+                                                 )
+from box import ConfigBox
+from pathlib import Path
 
 class ConfigurationManager:
     def __init__(
@@ -41,7 +44,6 @@ class ConfigurationManager:
             root_dir=Path(config.root_dir),
             base_model_path=Path(config.base_model_path),
             updated_base_model_path=Path(config.updated_base_model_path),
-            # These params are fine if they are truly defined in params.yaml
             params_image_size=self.params.IMAGE_SIZE,
             params_learning_rate=self.params.LEARNING_RATE,
             params_include_top=self.params.INCLUDE_TOP,
@@ -52,39 +54,40 @@ class ConfigurationManager:
         return prepare_base_model_config
 
     def get_training_config(self) -> TrainingConfig:
-        training_config_from_yaml = self.config.training # Get the 'training' section from config.yaml
-        
-        # This assumes your params.yaml also has these, but better to read from config.yaml's training section
-        # if they are defined there, for consistency.
-        # However, for params_image_size, params_classes, if they are meant to be global,
-        # reading from self.params might be okay if they are duplicated.
-        # For simplicity and to fix the current error, I will pull directly from config.training.
-        
-        # Ensure the training root directory exists
-        create_directories([Path(training_config_from_yaml.root_dir)])
+        training = self.config.training
+        prepare_base_model = self.config.prepare_base_model
+        params = self.params
 
-        # Determine data paths
-        # This assumes your data structure is: unzip_dir/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/Normal, Tumor
-        # and that config.yaml's training_data and validation_data point to the base folder.
-        # If your config.yaml directly provides these, use them.
-        # For example, if config.training.training_data is 'artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/'
-        # then you should use that directly.
-        # Based on your last config.yaml snippet, you set them directly, so let's use that.
+        create_directories([Path(training.root_dir)])
 
         training_config = TrainingConfig(
-            root_dir=Path(training_config_from_yaml.root_dir),
-            trained_model_path=Path(training_config_from_yaml.trained_model_path),
-            updated_base_model_path=Path(self.config.prepare_base_model.updated_base_model_path), # Access from prepare_base_model section
-            training_data=Path(training_config_from_yaml.training_data), # Use path from config.yaml
-            validation_data=Path(training_config_from_yaml.validation_data), # <--- ADDED: Use path from config.yaml
-            params_epochs=training_config_from_yaml.params_epochs, # <--- ADDED: Read from config.yaml
-            params_batch_size=training_config_from_yaml.params_batch_size, # <--- ADDED: Read from config.yaml
-            params_is_augmentation=training_config_from_yaml.params_is_augmentation, # <--- ADDED: Read from config.yaml
-            params_image_size=training_config_from_yaml.params_image_size, # <--- ADDED: Read from config.yaml
-            params_classes=training_config_from_yaml.params_classes, # <--- ADDED: Read from config.yaml
-            params_learning_rate=training_config_from_yaml.params_learning_rate, # <--- ADDED: Read from config.yaml
-            params_patience=training_config_from_yaml.params_patience, # <--- ADDED: Read from config.yaml
-            params_freeze_till=training_config_from_yaml.params_freeze_till # <--- ADDED: Read from config.yaml
+            root_dir=Path(training.root_dir),
+            trained_model_path=Path(training.trained_model_path),
+            updated_base_model_path=Path(prepare_base_model.updated_base_model_path),
+            training_data=Path(training.training_data),
+            validation_data=Path(training.validation_data), # Add this line
+            params_epochs=params.EPOCHS,
+            params_batch_size=params.BATCH_SIZE,
+            params_is_augmentation=params.AUGMENTATION,
+            params_image_size=params.IMAGE_SIZE,
+            params_classes=params.CLASSES,
+            params_learning_rate=params.LEARNING_RATE,
+            params_patience=params.PATIENCE,
+            params_freeze_till=params.FREEZE_TILL
         )
+        
 
         return training_config
+    
+    def get_evaluation_config(self) -> EvaluationConfig:
+        eval_config = self.config.evaluation
+        
+        evaluation_config = EvaluationConfig(
+            path_of_model=Path(eval_config.path_of_model),
+            training_data=Path(eval_config.training_data),
+            mlflow_uri=eval_config.mlflow_uri,
+            all_params=self.params,
+            params_image_size=self.params.IMAGE_SIZE,
+            params_batch_size=self.params.BATCH_SIZE
+        )
+        return evaluation_config

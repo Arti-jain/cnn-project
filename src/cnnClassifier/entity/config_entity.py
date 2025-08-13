@@ -39,3 +39,14 @@ class TrainingConfig:
     params_learning_rate: float
     params_patience: int
     params_freeze_till: int
+
+
+# Evaluation configuration entity (NEW)
+@dataclass(frozen=True)
+class EvaluationConfig:
+    path_of_model: Path
+    training_data: Path
+    mlflow_uri: str
+    all_params: dict
+    params_image_size: list
+    params_batch_size: int

@@ -30,6 +30,7 @@ training:
   # These should point to the directory *containing* the 'Normal' and 'Tumor' subfolders
   training_data: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/
   validation_data: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/
+
   # ----------------------------------------
   
   # --- ADD THESE MISSING PARAMETERS ---
@@ -42,3 +43,13 @@ training:
   params_patience: 5             # For EarlyStopping, adjust as needed
   params_freeze_till: 0          # If you want to unfreeze layers in the base model (0 means unfreeze none of the base model layers after the initial freeze)
   # ------------------------------------
+
+
+  # config.yaml (add this section)
+
+evaluation:
+  root_dir: "artifacts/model_evaluation"
+  path_of_model: "artifacts/training/model.h5" # Path to your trained model
+  training_data: "artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone" # Path to your dataset root
+  mlflow_uri: "http://localhost:5000" # Replace with your MLflow tracking URI
+  

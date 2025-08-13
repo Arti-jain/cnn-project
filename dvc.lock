@@ -1,0 +1,123 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/cnnClassifier/pipeline/stage_01_data_ingestion.py
+    deps:
+    - path: config/config.yaml
+      hash: md5
+      md5: 093da6c914246830c92457e343cf2ca0
+      size: 2696
+    - path: src/cnnClassifier/pipeline/stage_01_data_ingestion.py
+      hash: md5
+      md5: 7b022ca242347f9195a8a1d69e78dac5
+      size: 906
+    outs:
+    - path: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone
+      hash: md5
+      md5: 37515bb11b289cf75a2f07c53c8cceb9.dir
+      size: 961115981
+      nfiles: 7360
+  prepare_base_model:
+    cmd: python src/cnnClassifier/pipeline/stage_02_prepare_base_model.py
+    deps:
+    - path: config/config.yaml
+      hash: md5
+      md5: 093da6c914246830c92457e343cf2ca0
+      size: 2696
+    - path: params.yaml
+      hash: md5
+      md5: 924eef0afe26e485b945e468d5a395a5
+      size: 229
+    - path: src/cnnClassifier/pipeline/stage_02_prepare_base_model.py
+      hash: md5
+      md5: e8e39a301f4b90d1b4f2c86acc66ef32
+      size: 999
+    params:
+      params.yaml:
+        CLASSES: 2
+        IMAGE_SIZE:
+        - 224
+        - 224
+        - 3
+        INCLUDE_TOP: false
+        LEARNING_RATE: 0.0001
+        WEIGHTS: imagenet
+    outs:
+    - path: artifacts/prepare_base_model/base_model.h5
+      hash: md5
+      md5: c74477d6648796e038a25d62cadfc123
+      size: 58926064
+    - path: artifacts/prepare_base_model/base_model_updated.h5
+      hash: md5
+      md5: 4f0a262b8f72f941bc80cb2d56597313
+      size: 59047112
+  training:
+    cmd: python src/cnnClassifier/pipeline/stage_03_model_training.py
+    deps:
+    - path: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone
+      hash: md5
+      md5: 37515bb11b289cf75a2f07c53c8cceb9.dir
+      size: 961115981
+      nfiles: 7360
+    - path: artifacts/prepare_base_model/base_model_updated.h5
+      hash: md5
+      md5: 4f0a262b8f72f941bc80cb2d56597313
+      size: 59047112
+    - path: config/config.yaml
+      hash: md5
+      md5: 093da6c914246830c92457e343cf2ca0
+      size: 2696
+    - path: params.yaml
+      hash: md5
+      md5: 924eef0afe26e485b945e468d5a395a5
+      size: 229
+    - path: src/cnnClassifier/pipeline/stage_03_model_training.py
+      hash: md5
+      md5: 0b5d68d520496bb7c1c8f5b3d7888dde
+      size: 927
+    params:
+      params.yaml:
+        AUGMENTATION: true
+        BATCH_SIZE: 4
+        EPOCHS: 1
+    outs:
+    - path: artifacts/training/model.h5
+      hash: md5
+      md5: 19ad7aaefc479191d0b965d43c5789d5
+      size: 59250200
+  evaluation:
+    cmd: python src/cnnClassifier/pipeline/stage_04_model_evaluation.py
+    deps:
+    - path: artifacts/data_ingestion/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone
+      hash: md5
+      md5: 37515bb11b289cf75a2f07c53c8cceb9.dir
+      size: 961115981
+      nfiles: 7360
+    - path: artifacts/training/model.h5
+      hash: md5
+      md5: 19ad7aaefc479191d0b965d43c5789d5
+      size: 59250200
+    - path: config/config.yaml
+      hash: md5
+      md5: 093da6c914246830c92457e343cf2ca0
+      size: 2696
+    - path: params.yaml
+      hash: md5
+      md5: 924eef0afe26e485b945e468d5a395a5
+      size: 229
+    - path: src/cnnClassifier/pipeline/stage_04_model_evaluation.py
+      hash: md5
+      md5: 1b05b993c4c8f0aed7c0a21e599a364e
+      size: 977
+    params:
+      params.yaml:
+        BATCH_SIZE: 4
+        IMAGE_SIZE:
+        - 224
+        - 224
+        - 3
+    outs:
+    - path: artifacts/evaluation/scores.json
+      hash: md5
+      md5: 8315114cef9685d62b361eda5e3b2076
+      size: 73

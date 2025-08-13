@@ -53,3 +53,13 @@ git rm --cached logs/running_logs.log # Or 'logs/' if you want to remove the who
 
 git add .
 git commit -m "Updated .gitignore and stopped tracking large files with Git"
+# Ignore datasets and large folders
+data/
+artifacts/
+temp_images/
+
+# Ignore trained models
+model/
+
+# Ignore virtual environment
+venv/
