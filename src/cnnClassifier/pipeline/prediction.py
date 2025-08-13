@@ -6,7 +6,7 @@ import os
 class PredictionPipeline:
     def __init__(self):
         # Load the model only once when the pipeline is initialized
-        self.model = load_model(os.path.join("artifacts", "training", "model.h5"))
+        self.model = load_model(os.path.join("models", "model.h5"))
 
     def predict(self, filename):
         """
